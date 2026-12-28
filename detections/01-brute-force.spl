@@ -1,0 +1,6 @@
+index=main source="WinEventLog:Security" EventCode IN (4624,4625) Logon_Type=3
+| eval target=mvindex(Account_Name,-1)
+| stats count(eval(EventCode=4625)) as failures, min(eval(if(EventCode=4625,_time,null()))) as first_failure, max(eval(if(EventCode=4624,_time,null()))) as last_success by target, Source_Network_Address
+| where failures>=5
+| eval verdict=if(last_success>first_failure,"Possible break-in","Password guessing")
+| convert ctime(first_failure) ctime(last_success)

@@ -1,0 +1,8 @@
+index=main source="WinEventLog:Security" (EventCode=4720 OR (EventCode=4732 Group_Name="Administrators"))
+| eval actor=mvindex(Account_Name,0), account_sid=mvindex(Security_ID,1)
+| sort 0 _time
+| eval name=if(EventCode=4720,mvindex(Account_Name,1),null())
+| stats max(eval(if(EventCode=4720,_time,null()))) as created, max(eval(if(EventCode=4732,_time,null()))) as made_admin, last(name) as account, last(actor) as actor by host, account_sid
+| where made_admin>=created AND made_admin-created<=3600
+| eval minutes=round((made_admin-created)/60,1)
+| convert ctime(created) ctime(made_admin)

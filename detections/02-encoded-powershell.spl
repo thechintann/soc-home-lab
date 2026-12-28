@@ -1,0 +1,5 @@
+index=main source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
+| regex Image="(?i)\\\\(powershell|pwsh)\.exe$"
+| regex CommandLine="(?i)\s[-/]e(c|n[a-z]*)?\s+\W?[a-z0-9+/=]{20,}"
+| table _time host Image CommandLine
+| sort _time
